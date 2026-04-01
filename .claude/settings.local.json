@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dpkg -l libsfml-dev)",
+      "Bash(pkg-config --modversion sfml-graphics)",
+      "Bash(cmake -S . -B build -DCMAKE_BUILD_TYPE=Release)",
+      "Bash(cmake --build build --parallel)",
+      "WebFetch(domain:kenney.nl)",
+      "WebSearch",
+      "WebFetch(domain:opengameart.org)",
+      "WebFetch(domain:www.redblobgames.com)",
+      "Bash(python3 -c \":*)",
+      "Bash(python3:*)",
+      "Bash(timeout 3 ./prod_cons)",
+      "Bash(timeout 4 ./prod_cons)",
+      "Bash(file /home/ycr/producteur-consommateur/assets/*.png /home/ycr/producteur-consommateur/assets/tmp/rpg/Spritesheet/*.png /home/ycr/producteur-consommateur/assets/tmp/chars/Spritesheet/*.png)",
+      "Bash(unzip -q /home/ycr/producteur-consommateur/kenney_tiny-town.zip -d /home/ycr/producteur-consommateur/assets/tmp/tiny-town)"
+    ]
+  }
+}
