@@ -16,8 +16,8 @@
 // roguelikeChar_transparent.png : 16x16 tiles, margin 1px
 static constexpr int   CHAR_STEP  = 17;
 static constexpr int   CHAR_SRC   = 16;
-static constexpr float CHAR_SCALE = 1.5f;
-static constexpr float CHAR_HALF  = CHAR_SRC * CHAR_SCALE * 0.5f;  // 12 px
+static constexpr float CHAR_SCALE = 2.0f;
+static constexpr float CHAR_HALF  = CHAR_SRC * CHAR_SCALE * 0.5f;  // 16 px
 
 static sf::IntRect charRect(int col, int row) {
     return { col * CHAR_STEP, row * CHAR_STEP, CHAR_SRC, CHAR_SRC };
@@ -76,12 +76,12 @@ public:
         }
 
         // ── Formes partagees ──────────────────────────────────────────────
-        beerDot_.setRadius(2.5f);
+        beerDot_.setRadius(4.f);
         beerDot_.setFillColor({255, 200, 0});
         beerDot_.setOutlineThickness(0.5f);
         beerDot_.setOutlineColor({160, 120, 0});
 
-        blockedRing_.setRadius(CHAR_HALF + 4.f);
+        blockedRing_.setRadius(CHAR_HALF + 6.f);
         blockedRing_.setFillColor(sf::Color::Transparent);
         blockedRing_.setOutlineThickness(2.f);
         blockedRing_.setOutlineColor(sf::Color::Red);
@@ -207,13 +207,11 @@ private:
         window_.draw(tileMap_);
         drawFridgeSlots();
 
-        // Per-index pixel offsets to avoid full overlap
-        // slaves: dx = (i%2)*6-3, dy = -4
-        // nobles: dx = (i%2)*6-3, dy = +4
+        // Léger décalage par agent pour éviter la superposition totale
         for (int i = 0; i < (int)slaves_.size(); ++i) {
             auto pos = slaveAnims_[i].getPosition();
-            float dx = float((i % 2) * 6 - 3);
-            float dy = -4.f;
+            float dx = float((i % 2) * 10 - 5);
+            float dy = -6.f;
             float ox = pos.x + dx;
             float oy = pos.y + dy;
 
@@ -230,7 +228,7 @@ private:
             // Beer dots
             int beers = slaves_[i]->holdingBeerCount_.load();
             for (int b = 0; b < beers; ++b) {
-                beerDot_.setPosition(ox - CHAR_HALF + CHAR_SCALE * CHAR_SRC + 2.f + b * 7.f,
+                beerDot_.setPosition(ox - CHAR_HALF + CHAR_SCALE * CHAR_SRC + 2.f + b * 10.f,
                                      oy - CHAR_HALF);
                 window_.draw(beerDot_);
             }
@@ -238,8 +236,8 @@ private:
 
         for (int i = 0; i < (int)nobles_.size(); ++i) {
             auto pos = nobleAnims_[i].getPosition();
-            float dx = float((i % 2) * 6 - 3);
-            float dy = +4.f;
+            float dx = float((i % 2) * 10 - 5);
+            float dy = +6.f;
             float ox = pos.x + dx;
             float oy = pos.y + dy;
 
@@ -265,15 +263,15 @@ private:
     }
 
     // ── Slots de bieres dans le frigo ─────────────────────────────────────────
-    // Grille 4x3 de 12 slots, ancre a (45*8, 55*8) = (360, 440)
+    // Frigo intérieur : cols 4-19, rows 28-39 → pixel (64,448) à (320,624)
     void drawFridgeSlots() {
         auto count = fridge_.count();
-        const float bx = 45.f * world::TILE_SIZE;
-        const float by = 55.f * world::TILE_SIZE;
+        const float bx = 4.f  * world::TILE_SIZE + 10.f;
+        const float by = 28.f * world::TILE_SIZE + 14.f;
         for (std::size_t i = 0; i < 12; ++i) {
-            sf::RectangleShape slot({12.f, 10.f});
-            float x = bx + float(i % 4) * 18.f;
-            float y = by + float(i / 4) * 13.f;
+            sf::RectangleShape slot({18.f, 26.f});
+            float x = bx + float(i % 4) * 52.f;
+            float y = by + float(i / 4) * 34.f;
             slot.setPosition(x, y);
             slot.setOutlineThickness(1.f);
             slot.setOutlineColor({0, 50, 70});
