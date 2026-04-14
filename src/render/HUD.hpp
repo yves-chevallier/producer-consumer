@@ -11,7 +11,8 @@
 class HUD {
 public:
     HUD(sf::Font& font, const Fridge& fridge,
-        std::vector<Slave*> slaves, std::vector<Noble*> nobles)
+        std::vector<Slave*> slaves, std::vector<Noble*> nobles,
+        int windowH)
         : font_{font}, fridge_{fridge}
         , slaves_{std::move(slaves)}, nobles_{std::move(nobles)}
     {
@@ -27,7 +28,7 @@ public:
         legend_.setCharacterSize(11);
         legend_.setFillColor({200, 200, 200, 200});
         legend_.setString("[rouge = bloque sur semaphore]  ESC = quitter");
-        legend_.setPosition(12.f, float(world::WIN_H) - 18.f);
+        legend_.setPosition(12.f, float(windowH) - 18.f);
     }
 
     void draw(sf::RenderWindow& window) {

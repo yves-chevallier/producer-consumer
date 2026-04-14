@@ -11,15 +11,6 @@
 
 namespace world {
 
-// ─── Cellule de grille ───────────────────────────────────────────────────────
-struct Cell {
-    int col{}, row{};
-    bool operator==(const Cell& o) const noexcept { return col == o.col && row == o.row; }
-    bool operator< (const Cell& o) const noexcept {
-        return row != o.row ? row < o.row : col < o.col;
-    }
-};
-
 struct CellHash {
     std::size_t operator()(const Cell& c) const noexcept {
         std::size_t h1 = std::hash<int>{}(c.col);

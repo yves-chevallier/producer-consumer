@@ -16,7 +16,7 @@
 // roguelikeChar_transparent.png : 16x16 tiles, margin 1px
 static constexpr int   CHAR_STEP  = 17;
 static constexpr int   CHAR_SRC   = 16;
-static constexpr float CHAR_SCALE = 2.0f;
+static constexpr float CHAR_SCALE = 2.5f;
 static constexpr float CHAR_HALF  = CHAR_SRC * CHAR_SCALE * 0.5f;  // 16 px
 
 static sf::IntRect charRect(int col, int row) {
@@ -26,10 +26,16 @@ static sf::IntRect charRect(int col, int row) {
 // ─── GameLoop ─────────────────────────────────────────────────────────────────
 class GameLoop {
 public:
-    GameLoop(Fridge& fridge, std::vector<Slave*> slaves, std::vector<Noble*> nobles)
-        : window_{sf::VideoMode(world::WIN_W, world::WIN_H),
+    GameLoop(Fridge& fridge,
+             std::vector<Slave*> slaves,
+             std::vector<Noble*> nobles,
+             const world::MapData& map)
+        : window_{sf::VideoMode(map.cols * world::TILE_SIZE,
+                                map.rows * world::TILE_SIZE),
                   "Producteur-Consommateur — Semaphores C++20 + A*"}
-        , grid_{world::loadGrid(std::string(MAPS_PATH) + "map.txt")}
+        , grid_{map.grid}
+        , storeCell_{map.store}
+        , fridgeCell_{map.fridge}
         , fridge_{fridge}
         , slaves_{std::move(slaves)}
         , nobles_{std::move(nobles)}
@@ -88,7 +94,9 @@ public:
 
         // ── Font + HUD ────────────────────────────────────────────────────
         loadFont();
-        hud_ = std::make_unique<HUD>(font_, fridge_, slaves_, nobles_);
+        hud_ = std::make_unique<HUD>(
+            font_, fridge_, slaves_, nobles_,
+            int(map.rows * world::TILE_SIZE));
 
         // ── Calcul des chemins initiaux ───────────────────────────────────
         for (int i = 0; i < (int)slaves_.size(); ++i) updateSlavePath(i);
@@ -133,10 +141,10 @@ private:
         switch (slaves_[i]->phase_.load()) {
             case Slave::Phase::GoingToStore:
             case Slave::Phase::AtStore:
-                return {world::STORE_COL,  world::STORE_ROW};
+                return storeCell_;
             case Slave::Phase::GoingToFridge:
             case Slave::Phase::WaitingFridge:
-                return {world::FRIDGE_COL, world::FRIDGE_ROW};
+                return fridgeCell_;
             default:
                 return {slaves_[i]->homeCol, slaves_[i]->homeRow};
         }
@@ -146,7 +154,7 @@ private:
         switch (nobles_[i]->phase_.load()) {
             case Noble::Phase::GoingToFridge:
             case Noble::Phase::WaitingFridge:
-                return {world::FRIDGE_COL, world::FRIDGE_ROW};
+                return fridgeCell_;
             default:
                 return {nobles_[i]->homeCol, nobles_[i]->homeRow};
         }
@@ -283,6 +291,8 @@ private:
     // ── Membres ───────────────────────────────────────────────────────────────
     sf::RenderWindow    window_;
     world::Grid         grid_;
+    world::Cell         storeCell_;
+    world::Cell         fridgeCell_;
     TileMap             tileMap_;
     sf::Texture         charTex_;
 
